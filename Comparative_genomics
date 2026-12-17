@@ -89,3 +89,4 @@ wc -l final_genome_table.tsv
 column -t -s$'\t' final_genome_table.tsv | less -S
 echo "Done: final table created"
 ###############################################################################################
+
