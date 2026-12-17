@@ -76,16 +76,16 @@ echo "Done: seqkit stats finished"
 awk -F'\t' 'BEGIN{OFS="\t"}
 NR==FNR { if ($1!="genome") { low[$1]=$3; npc[$1]=$4; msk[$1]=$5 } ; next }
 FNR==1  { for(i=1;i<=NF;i++) c[$i]=i;
-          print "species","file","num_seqs","sum_len","min_len","avg_len","max_len","Q1","Q2","Q3","sum_gap","N50","N50_num","GC(%)","lowercase(%)","N(%)","masking"; next }
+          print "species","file","num_seqs","sum_len","min_len","avg_len","max_len","Q1","Q2","Q3","sum_n","N50","N50_num","GC(%)","lowercase(%)","N(%)","masking"; next }
 { f=$c["file"]; sp=f; sub(/\.genome\.fa$/,"",sp); gsub("_"," ",sp);
-  print sp,f,$c["num_seqs"],$c["sum_len"],$c["min_len"],$c["avg_len"],$c["max_len"],$c["Q1"],$c["Q2"],$c["Q3"],$c["sum_gap"],$c["N50"],$c["N50_num"],$c["GC(%)"],low[f],npc[f],msk[f] }' \
+  print sp,f,$c["num_seqs"],$c["sum_len"],$c["min_len"],$c["avg_len"],$c["max_len"],$c["Q1"],$c["Q2"],$c["Q3"],$c["sum_n"],$c["N50"],$c["N50_num"],$c["GC(%)"],low[f],npc[f],msk[f] }' \
   masking_summary.tsv genome_stats.tsv > final_unsorted.tsv
 
 { head -1 final_unsorted.tsv; tail -n +2 final_unsorted.tsv | sort; } > final_genome_table.tsv
 tr '\t' ',' < final_genome_table.tsv > final_genome_table.csv
 rm final_unsorted.tsv
 
-wc -l final_genome_table.tsv          # 47 (header + 46 species)
-column -t -s$'\t' final_genome_table.tsv | cut -c1-200 | head
+wc -l final_genome_table.tsv
+column -t -s$'\t' final_genome_table.tsv | less -S
 echo "Done: final table created"
 ###############################################################################################
