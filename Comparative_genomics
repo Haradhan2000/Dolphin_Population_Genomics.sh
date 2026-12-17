@@ -41,3 +41,30 @@ for f in *.fna; do
   mv -n "$f" "$new"
 done
 #############################################################################################
+## Check the masking of assembly 
+ls *.genome.fa | xargs -P 8 -I{} bash -c '
+f={}
+tot=$(grep -v ">" $f | tr -cd "A-Za-z" | wc -c)
+low=$(grep -v ">" $f | tr -cd "a-z" | wc -c)
+n=$(grep -v ">" $f | tr -cd "Nn" | wc -c)
+echo -e "$f\t$tot\t$low\t$n"' > ../masking_raw.tsv
+##############################################################################################
+## Count total, lowercase and N bases per genome
+ls *.genome.fa | xargs -P 8 -I{} bash -c '
+f={}
+tot=$(grep -v ">" $f | tr -cd "A-Za-z" | wc -c)
+low=$(grep -v ">" $f | tr -cd "a-z" | wc -c)
+n=$(grep -v ">" $f | tr -cd "Nn" | wc -c)
+echo -e "$f\t$tot\t$low\t$n"' > ../masking_raw.tsv
+###############################################################################################
+## Summarise masking status (soft / hard / unmasked) of each genome
+awk -F'\t' 'BEGIN{OFS="\t"; print "genome","total_bp","lowercase_%","N_%","masking"}
+{ lp=100*$3/$2; np=100*$4/$2;
+  if (lp>5) m="soft-masked";
+  else if (np>10) m="hard-masked";
+  else m="unmasked";
+  printf "%s\t%d\t%.1f\t%.1f\t%s\n",$1,$2,lp,np,m }' ../masking_raw.tsv | sort > ../masking_summary.tsv
+
+column -t -s$'\t' ../masking_summary.tsv
+echo "Done: masking summary finished"
+#########################################################################################
