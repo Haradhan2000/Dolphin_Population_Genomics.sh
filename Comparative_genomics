@@ -11,7 +11,7 @@ done
 ###############################################################
 ## Download the fasta files of all the species from NCBI database and rename with the species name 
 conda activate comparative_genomics
-cd ~/Chapter4_comparative_genomics/02_genomes
+cd ~/Chapter4_comparative_genomics/02_metadata
 nohup bash -c '
 tail -n +2 ../01_Mastersheet_chapter4.csv | while IFS="," read -r sr species subord gca gcf db link; do
   acc=${gcf:-$gca}
@@ -33,3 +33,6 @@ tail -n +2 ../01_Mastersheet_chapter4.csv | while IFS="," read -r sr species sub
 done
 ' > download.log 2>&1 &
 ############################################################################################
+## Create 03_genome and move the .fna (Not cds.fna file) to 03_genome from 02_metadata
+find 02_metadata -mindepth 2 -maxdepth 2 -name "*.fna" ! -name "*_cds.fna" -exec cp -v {} 03_genome/ \;
+#############################################################################################
