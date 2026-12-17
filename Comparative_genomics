@@ -10,28 +10,26 @@ tail -n +2 ../01_Mastersheet_chapter4.csv | while IFS=',' read -r sr species sub
 done
 ###############################################################
 ## Download the fasta files of all the species from NCBI database and rename with the species name 
-tail -n +2 ../01_Mastersheet_chapter4.csv | while IFS=',' read -r sr species subord gca gcf db link; do
+conda activate comparative_genomics
+cd ~/Chapter4_comparative_genomics/02_genomes
+nohup bash -c '
+tail -n +2 ../01_Mastersheet_chapter4.csv | while IFS="," read -r sr species subord gca gcf db link; do
   acc=${gcf:-$gca}
-  acc=$(echo "$acc" | tr -d '\r " ')
-  name=$(echo "$species" | tr -d '"' | tr ' ' '_')
+  acc=$(echo "$acc" | tr -d "\r \" ")
+  name=$(echo "$species" | tr -d "\"" | tr " " "_")
   [ -z "$acc" ] && continue
-
   out="${name}_${acc}"
-  [ -s "$out/${out}.fna" ] && { echo "Skipping $out (already done)"; continue; }
+  [ -s "$out/${out}.fna" ] && { echo "Skipping $out"; continue; }
   echo "Downloading $out"
-  datasets download genome accession "$acc" \
-    --include genome,gff3,cds,protein \
-    --filename "$out.zip" || { echo "FAILED $out" >> failed.txt; continue; }
-
+  datasets download genome accession "$acc" --include genome,gff3,cds,protein --filename "$out.zip" || { echo "FAILED $out" >> failed.txt; continue; }
   unzip -q -o "$out.zip" -d tmp_$out
   d=tmp_$out/ncbi_dataset/data/$acc
   mkdir -p "$out"
-
-  mv $d/*_genomic.fna        "$out/${out}.fna"          2>/dev/null
-  mv $d/genomic.gff          "$out/${out}.gff"          2>/dev/null
-  mv $d/cds_from_genomic.fna "$out/${out}_cds.fna"      2>/dev/null
-  mv $d/protein.faa          "$out/${out}_protein.faa"  2>/dev/null
-
+  mv $d/GC[AF]_*_genomic.fna "$out/${out}.fna"         || echo "MOVE FAILED fna $out" >> failed.txt
+  mv $d/genomic.gff          "$out/${out}.gff"         2>/dev/null
+  mv $d/cds_from_genomic.fna "$out/${out}_cds.fna"     2>/dev/null
+  mv $d/protein.faa          "$out/${out}_protein.faa" 2>/dev/null
   rm -rf tmp_$out "$out.zip"
 done
+' > download.log 2>&1 &
 ############################################################################################
