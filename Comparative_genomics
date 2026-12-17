@@ -36,9 +36,8 @@ done
 ## Create 03_genome and move the .fna (Not cds.fna file) to 03_genome from 02_metadata
 find 02_metadata -mindepth 2 -maxdepth 2 -name "*.fna" ! -name "*_cds.fna" -exec cp -v {} 03_genome/ \;
 #############################################################################################
-cd ~/Chapter4_comparative_genomics/03_genome
 for f in *.fna; do
   new=$(echo "$f" | sed -E 's/_GC[AF]_[0-9]+\.[0-9]+\.fna$/.genome.fa/')
-  echo "$f  ->  $new"
+  mv -n "$f" "$new"
 done
 #############################################################################################
