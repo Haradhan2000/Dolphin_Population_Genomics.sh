@@ -89,4 +89,11 @@ wc -l final_genome_table.tsv
 column -t -s$'\t' final_genome_table.tsv | less -S
 echo "Done: final table created"
 ###############################################################################################
+## Add species name to protein FASTA headers
+for f in *.protein.faa; do
+  sp=${f%.protein.faa}
+  sed -i -E "/^>${sp}_/! s/^>([^ ]+).*/>${sp}_\1/" "$f"
+done
+echo "Done: headers renamed"
+################################################################################################
 
