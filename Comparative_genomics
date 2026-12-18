@@ -113,4 +113,14 @@ exit ( for exit form GALBA2)
 cd ~/GALBA2
 pixi shell
 ###################################################################################################
+### Download the BUSCO mammalian dataset (mammalia_odb12)
+
+Mammalian dataset for BUSCO 6.0.0: mammalia_odb12
+
+mkdir -p ~/Chapter4_comparative_genomics/06_busco
+cd ~/Chapter4_comparative_genomics/06_busco
+nohup busco --download mammalia_odb12 --download_path busco_downloads > download_odb12.log 2>&1 &
+
+Check progress with `tail download_odb12.log`. It is finished when a `mammalia_odb12` folder appears in `busco_downloads/lineages/`.
+############################################################################################
 
