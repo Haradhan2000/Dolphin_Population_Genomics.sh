@@ -107,3 +107,10 @@ git clone https://github.com/Gaius-Augustus/GALBA2.git
 cd GALBA2
 pixi install
 ####################################################################################################
+### Enter and exit the GALBA2 environment (pixi)
+exit ( for exit form GALBA2)
+
+cd ~/GALBA2
+pixi shell
+###################################################################################################
+
