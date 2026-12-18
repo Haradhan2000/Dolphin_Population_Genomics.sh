@@ -98,4 +98,12 @@ for f in *.protein.faa; do
 done
 echo "Done: headers renamed"
 ################################################################################################
-
+## Install GALBA2 (pixi environment)
+conda activate comparative_genomics
+conda install -c conda-forge pixi
+pixi --version
+cd ~
+git clone https://github.com/Gaius-Augustus/GALBA2.git
+cd GALBA2
+pixi install
+####################################################################################################
