@@ -101,3 +101,48 @@ conda install -c conda-forge -c bioconda bwa samtools pysam numpy "biopython=1.7
 pip install "primer3-py==0.6.1" "networkx==1.11"
 cd ~; git clone https://github.com/aakechin/NGS-PrimerPlex.git
 ################################################################################################
+################################################################
+## Check the installation
+################################################################
+conda activate primerplex
+python -c "import primer3, pysam, xlrd, numpy, networkx, xlsxwriter; from Bio import pairwise2; print('imports ok', networkx.__version__)"
+# Result: <imports ok 1.11>
+
+cd ~/NGS-PrimerPlex
+python NGS_primerplex.py -h | head -20
+git log -1 --format="%H %ad"
+# Result: <commit id and date of the version used>
+
+conda list | grep -E "^(python|bwa|samtools|pysam|biopython|numpy) "
+pip list 2>/dev/null | grep -i -E "primer3|networkx"
+# Result: <exact versions, copy them into the tool list above>
+
+################################################################
+## Check that tag IDs are not only numbers
+## (the tool reads a purely numeric name as a chromosome number)
+################################################################
+cd ~/SNP_panel_IRR
+grep "^>" 01_input/NEW_ORCAELLA_RADs.fasta | head -5
+grep "^>" 01_input/NEW_ORCAELLA_RADs.fasta | sed 's/^>//; s/ .*//' | grep -c -E "^[0-9]+$"
+# Result: <count; should be 0>
+
+################################################################
+## Make the reference (the tags) and index it
+################################################################
+cp 01_input/NEW_ORCAELLA_RADs.fasta 03_mPCRselect/tags.fasta
+bwa index 03_mPCRselect/tags.fasta
+samtools faidx 03_mPCRselect/tags.fasta
+wc -l 03_mPCRselect/tags.fasta.fai
+# Result: <6712>
+
+################################################################
+## Make the regions file (one line per tag, SNP at position 101)
+## columns: chrom, start, end, name, pools, primer type, whole region
+## no header line
+################################################################
+awk '/^>/{id=substr($1,2); print id"\t101\t101\t"id"\t1,2,3\tB\tNotW"}' \
+  03_mPCRselect/tags.fasta > 03_mPCRselect/regions.tsv
+wc -l 03_mPCRselect/regions.tsv
+head -3 03_mPCRselect/regions.tsv
+# Result: <6712 lines>
+###############################################################################################
