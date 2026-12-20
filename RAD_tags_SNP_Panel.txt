@@ -79,3 +79,25 @@ sort |
 uniq -d |
 wc -l
 ################################################################
+## PRIMER DESIGN BY NGS-PrimerPlex
+## Paper: Kechin et al. 2020, PLoS Comput Biol 16(12): e1008468
+####################################################################
+## Create env name as primerplex
+## Installation of tools
+## Tools used (conda env: primerplex, python 3.7):
+##   NGS-PrimerPlex   - multiplex primer design (Kechin et al. 2020), https://github.com/aakechin/NGS-PrimerPlex
+##   primer3-py 0.6.1 - Primer3 python wrapper (primer pair design)
+##   BWA              - maps primers to the reference (off-target check)
+##   samtools         - indexes the reference (faidx)
+##   pysam            - reads FASTA / VCF / SAM files
+##   Biopython 1.79   - sequence handling (pairwise2)
+##   networkx 1.11    - graph and clique search (sorting into pools)
+##   numpy            - numerical functions
+##   xlrd, xlsxwriter - read / write the XLS output files
+#####################################################################
+conda create -n primerplex python=3.7 -y
+conda activate primerplex
+conda install -c conda-forge -c bioconda bwa samtools pysam numpy "biopython=1.79" xlrd xlsxwriter -y
+pip install "primer3-py==0.6.1" "networkx==1.11"
+cd ~; git clone https://github.com/aakechin/NGS-PrimerPlex.git
+################################################################################################
