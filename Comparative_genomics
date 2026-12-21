@@ -123,4 +123,19 @@ nohup busco --download mammalia_odb12 --download_path busco_downloads > download
 
 Check progress with `tail download_odb12.log`. It is finished when a `mammalia_odb12` folder appears in `busco_downloads/lineages/`.
 ############################################################################################
+## Run BUSCO on multiple genomes in parallel
+for sp in Sotalia_guianensis Sousa_chinensis Stenella_coeruleoalba; do
+  busco -f -i /home/haradhan/Chapter4_comparative_genomics/03_genome/$sp.genome.fa -l /home/haradhan/Chapter4_comparative_genomics/06_busco/busco_downloads/lineages/mammalia_odb12 -m genome -c 8 --offline -o $sp > busco_$sp.log 2>&1 &
+done
+wait
+echo "Done: all 3 genomes finished"
+#############################################################################################
+## Clean BUSCO output folders (keep only the summary files)
+cd ~/Chapter4_comparative_genomics/06_busco
+for f in ../03_genome/*.genome.fa; do
+  sp=$(basename $f .genome.fa)
+  rm -rf $sp/logs $sp/run_mammalia_odb12 $sp/tmp
+done
+echo "Done"
+###########################################################################################
 
