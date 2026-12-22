@@ -99,6 +99,7 @@ conda create -n primerplex python=3.7 -y
 conda activate primerplex
 conda install -c conda-forge -c bioconda bwa samtools pysam numpy "biopython=1.79" xlrd xlsxwriter -y
 conda install -n primerplex pip -y; echo "Done"
+python -m pip install "primer3-py==0.6.1" "networkx==1.11"; echo "Done"
 cd ~; git clone https://github.com/aakechin/NGS-PrimerPlex.git
 ################################################################################################
 ################################################################
