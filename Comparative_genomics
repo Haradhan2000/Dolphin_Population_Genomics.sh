@@ -138,4 +138,75 @@ for f in ../03_genome/*.genome.fa; do
 done
 echo "Done"
 ###########################################################################################
+## Make the species table for GALBA2 analysis
+############################################################################################
+bash
+echo -e "species\tgenome\tbatch" > galba_species.tsv
+i=0
+for f in $(ls *.genome.fa); do
+  sp=${f%.genome.fa}
+  echo -e "$sp\t$PWD/$f\t$(( i/5 + 1 ))" >> galba_species.tsv
+  i=$((i+1))
+done
+echo "Done"
+#########################################################################################
+## Check it (should print 47: 46 species plus the header)
+#######################################################################################
+bash
+wc -l galba_species.tsv
+bash
+head -8 galba_species.tsv
+#########################################################################################
+## Save the batch script
+########################################################################################
+bash
+cat > ~/Chapter4_comparative_genomics/run_galba_batches.sh << 'EOF'
+#!/bin/bash
+TSV=/home/haradhan/Chapter4_comparative_genomics/03_genome/galba_species.tsv
+REF=/home/haradhan/Chapter4_comparative_genomics/07_gene_prediction/cetacea.cdhit100.fa
+OUT=/home/haradhan/Chapter4_comparative_genomics/08_galba_output
+
+command -v apptainer >/dev/null || { echo "apptainer not found: run 'conda activate comparative_genomics' first"; exit 1; }
+cd ~/GALBA2 || exit 1
+
+nb=$(tail -n +2 $TSV | cut -f3 | sort -n | tail -1)
+for b in $(seq 1 $nb); do
+  echo "sample_name,genome,genome_masked,protein_fasta,busco_lineage,reference_gtf" > samples.csv
+  todo=""
+  for sp in $(awk -F'\t' -v b=$b 'NR>1 && $3==b {print $1}' $TSV); do
+    [ -d $OUT/$sp ] && continue
+    g=$(awk -F'\t' -v s=$sp '$1==s {print $2}' $TSV)
+    echo "$sp,$g,$g,$REF,mammalia_odb12," >> samples.csv
+    todo="$todo $sp"
+  done
+  if [ -z "$todo" ]; then echo "Batch $b: nothing to do"; continue; fi
+
+  echo "Batch $b started:$todo ($(date))"
+  pixi run snakemake --cores 40 --max-threads 8 --keep-going --use-singularity --singularity-args "-B /home" > batch_$b.log 2>&1
+
+  for sp in $todo; do
+    if [ -f output/$sp/results/.done ]; then
+      mv output/$sp $OUT/
+      cd $OUT/$sp/results
+      gunzip -f galba.aa.gz galba.codingseq.gz galba.gff3.gz galba.gtf.gz hintsfile.gff.gz
+      for f in galba* gene_support.tsv hintsfile.gff software_versions.tsv; do
+        [ -f "$f" ] && mv "$f" "${sp}_$f"
+      done
+      cd ~/GALBA2
+      echo "  $sp finished"
+    else
+      echo "  $sp FAILED"
+      echo $sp >> $OUT/failed_galba.txt
+    fi
+  done
+  echo "Batch $b finished ($(date))"
+done
+echo "Done: all batches finished"
+EOF
+#####################################################################
+## Run it (inside tmux, with comparative_genomics active)
+#####################################################################
+bash
+bash ~/Chapter4_comparative_genomics/run_galba_batches.sh
+###################################################################
 
